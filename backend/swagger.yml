@@ -1,0 +1,268 @@
+openapi: 3.0.3
+
+info:
+  title: E-Commerce API
+  version: 1.0.0
+  description: |
+    Backend API for an e-commerce system with authentication, cart management, and checkout transaction logic.
+
+servers:
+  - url: http://localhost:3000/api
+
+tags:
+  - name: Auth
+  - name: Users
+  - name: Products
+  - name: Cart
+  - name: Orders
+  - name: Checkout
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        name_last:
+          type: string
+        e_mail:
+          type: string
+        username:
+          type: string
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: integer
+        stock_quantity:
+          type: integer
+        description:
+          type: string
+        category:
+          type: string
+
+    Cart:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    CartItem:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        quantity:
+          type: integer
+        unit_price:
+          type: number
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        total_price:
+          type: number
+        status:
+          type: string
+
+security:
+  - bearerAuth: []
+
+paths:
+
+  # =========================
+  # AUTH (Passport-based)
+  # =========================
+
+  /users/register:
+    post:
+      tags: [Auth]
+      summary: Register new user
+      requestBody:
+        required: true
+      responses:
+        201:
+          description: User created
+
+  /users/login:
+    post:
+      tags: [Auth]
+      summary: Login user
+      responses:
+        200:
+          description: Login successful
+
+  /users/logout:
+    post:
+      tags: [Auth]
+      summary: Logout user
+      responses:
+        200:
+          description: Logged out
+
+  /users/me:
+    get:
+      tags: [Auth]
+      summary: Get current authenticated user
+      responses:
+        200:
+          description: Current user data
+
+  # =========================
+  # USERS (protected)
+  # =========================
+
+  /users:
+    get:
+      tags: [Users]
+      summary: Get all users (admin/debug use)
+
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: Get user by ID
+
+    put:
+      tags: [Users]
+      summary: Update user
+
+    delete:
+      tags: [Users]
+      summary: Delete user
+
+  # =========================
+  # PRODUCTS
+  # =========================
+
+  /products:
+    get:
+      tags: [Products]
+      summary: Get all products (supports ?category)
+
+    post:
+      tags: [Products]
+      summary: Create product
+
+  /products/{id}:
+    get:
+      tags: [Products]
+      summary: Get product by ID
+
+    put:
+      tags: [Products]
+      summary: Update product
+
+    delete:
+      tags: [Products]
+      summary: Delete product
+
+  # =========================
+  # CART (USER DOMAIN)
+  # =========================
+
+  /carts/{id}:
+    get:
+      tags: [Cart]
+      summary: Get cart by ID
+
+  /carts:
+    post:
+      tags: [Cart]
+      summary: Create cart for user
+
+  /carts/{id}:
+    put:
+      tags: [Cart]
+      summary: Update cart (user reassignment if needed)
+
+    delete:
+      tags: [Cart]
+      summary: Delete cart
+
+  # CART ITEMS (NOT A MAIN RESOURCE)
+  /carts/{cart_id}/items:
+    get:
+      tags: [Cart]
+      summary: Get all items in cart
+
+    post:
+      tags: [Cart]
+      summary: Add product to cart or increase quantity
+
+  /carts/{cart_id}/items/{product_id}:
+    put:
+      tags: [Cart]
+      summary: Update quantity of item in cart
+
+    delete:
+      tags: [Cart]
+      summary: Remove item from cart
+
+  # =========================
+  # CHECKOUT (IMPORTANT BUSINESS LOGIC)
+  # =========================
+
+  /carts/{cart_id}/checkout:
+    post:
+      tags: [Checkout]
+      summary: Convert cart into order
+      description: |
+        Creates an order from cart_items, calculates total price,
+        moves items into order_items, and clears the cart.
+      responses:
+        201:
+          description: Order created successfully
+        400:
+          description: Cart empty or invalid
+
+  # =========================
+  # ORDERS (RESULT OF CHECKOUT)
+  # =========================
+
+  /orders:
+    get:
+      tags: [Orders]
+      summary: Get all orders for logged-in user
+
+    post:
+      tags: [Orders]
+      summary: (internal/testing) Create order manually
+
+  /orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Get order by ID
+
+    delete:
+      tags: [Orders]
+      summary: Delete order
+
+  /orders/{order_id}/items:
+    get:
+      tags: [Orders]
+      summary: Get items inside an order
