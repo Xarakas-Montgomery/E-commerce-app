@@ -1,0 +1,179 @@
+/* Main page background and spacing */
+.orderHistoryPage {
+    min-height: 100vh;
+    padding: 60px 20px;
+    background:
+        radial-gradient(ellipse at 15% 10%, rgba(40, 123, 255, 0.12), transparent 45%),
+        radial-gradient(ellipse at 85% 50%, rgba(155, 92, 255, 0.10), transparent 45%),
+        #080d1c;
+}
+
+/* Keeps the content centred and prevents it from becoming too wide */
+.orderHistoryContainer {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* Main page heading */
+.pageTitle {
+    margin: 0;
+    color: #e8f0ff;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-align: center;
+    text-shadow: 0 0 15px rgba(40, 123, 255, 0.65);
+}
+
+.pageDescription {
+    margin: 12px 0 45px;
+    color: #b9c9e8;
+    text-align: center;
+    font-size: 1rem;
+}
+
+/* Vertical spacing between different orders */
+.ordersList {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* Individual order card */
+.orderCard {
+    padding: 25px;
+    background: rgba(17, 26, 53, 0.8);
+    border: 1px solid rgba(40, 123, 255, 0.3);
+    border-radius: 16px;
+    box-shadow: 0 0 20px rgba(40, 123, 255, 0.08);
+
+    /* Blurs the background behind this semi-transparent card.
+       The card's own text and images remain sharp. */
+    backdrop-filter: blur(12px);
+}
+
+/* Order number and status share one horizontal row */
+.orderHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(155, 92, 255, 0.25);
+}
+
+.orderTitle {
+    margin: 0;
+    color: #e8f0ff;
+    font-size: 1.35rem;
+}
+
+/* Status badge */
+.orderStatus {
+    padding: 6px 13px;
+    color: #b99aff;
+    background: rgba(155, 92, 255, 0.12);
+    border: 1px solid rgba(155, 92, 255, 0.45);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Date and total */
+.orderDetails {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 15px 0;
+    color: #b9c9e8;
+}
+
+.orderDetails p {
+    margin: 0;
+}
+
+.orderDetails span {
+    color: #e8f0ff;
+    font-weight: 600;
+}
+
+/* Products belonging to this order */
+.productsList {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Individual purchased product */
+.product {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    background: rgba(8, 13, 28, 0.65);
+    border: 1px solid rgba(155, 92, 255, 0.18);
+    border-radius: 12px;
+}
+
+/* Keeps product images consistent */
+.productImage {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.productInfo h3 {
+    margin: 0 0 10px;
+    color: #e8f0ff;
+    font-size: 1.05rem;
+}
+
+.productInfo p {
+    margin: 5px 0;
+    color: #b9c9e8;
+    font-size: 0.9rem;
+}
+
+/* Loading, error and empty-history messages */
+.message {
+    padding: 100px 20px;
+    color: #b9c9e8;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+/* Adapt the layout to smaller screens */
+@media (max-width: 600px) {
+    .orderHistoryPage {
+        padding: 40px 15px;
+    }
+
+    .orderCard {
+        padding: 18px;
+    }
+
+    .orderDetails {
+        flex-direction: column;
+    }
+
+    .product {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .productImage {
+        width: 75px;
+        height: 75px;
+    }
+
+    .productInfo h3 {
+        font-size: 0.95rem;
+    }
+}

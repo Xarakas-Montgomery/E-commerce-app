@@ -1,5 +1,6 @@
-const ensureAuthenticated = (req, res, next) => {
-    if (req.isAuthenticated()) {
+function ensureAuthenticated (req, res, next) {
+  const authenticated = req.isAuthenticated(); 
+    if (authenticated) {
       return next();
     }
     return res.status(401).json({ message: 'Unauthorized' });

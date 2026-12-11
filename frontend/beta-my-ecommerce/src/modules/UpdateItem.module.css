@@ -1,0 +1,198 @@
+/* Main page */
+.updateItemContainer {
+    min-height: 100vh;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 55px 25px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(45, 75, 160, 0.18),
+            transparent 55%
+        ),
+        #080e20;
+
+    color: #e8eeff;
+}
+
+/* Page heading */
+.updateItemContainer h1 {
+    margin: 0 0 12px;
+
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    color: #ffffff;
+    text-shadow: 0 0 18px rgba(65, 120, 255, 0.4);
+    text-align: center;
+}
+
+/* Subtitle */
+.subtitle {
+    margin: 0 0 35px;
+
+    color: #b47aff;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+/* Form container */
+.addItemForm {
+    width: 100%;
+    max-width: 600px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    padding: 35px;
+
+    border: 1px solid rgba(115, 105, 220, 0.3);
+    border-radius: 20px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(20, 32, 68, 0.95),
+        rgba(30, 25, 65, 0.95)
+    );
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.3),
+        0 0 25px rgba(75, 80, 180, 0.08);
+}
+
+/* Labels */
+.addItemForm label {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    color: #c9d4f5;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Inputs and textarea */
+.addItemForm input,
+.addItemForm textarea {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 13px 15px;
+
+    border: 1px solid rgba(120, 140, 210, 0.25);
+    border-radius: 10px;
+
+    background: rgba(8, 14, 32, 0.8);
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 0.95rem;
+
+    outline: none;
+    transition: all 0.25s ease;
+}
+
+/* Textarea */
+.addItemForm textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+/* Input focus */
+.addItemForm input:focus,
+.addItemForm textarea:focus {
+    border-color: #8b75ff;
+
+    box-shadow:
+        0 0 0 2px rgba(139, 117, 255, 0.15),
+        0 0 14px rgba(100, 110, 255, 0.15);
+}
+
+/* Save button */
+.addItemForm button {
+    margin-top: 10px;
+    padding: 14px 20px;
+
+    border: 1px solid rgba(145, 110, 255, 0.4);
+    border-radius: 12px;
+
+    background: linear-gradient(
+        110deg,
+        #326ac5,
+        #8750c9
+    );
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Button hover */
+.addItemForm button:hover {
+    transform: translateY(-2px);
+
+    background: linear-gradient(
+        110deg,
+        #407ee0,
+        #a064df
+    );
+
+    box-shadow: 0 0 20px rgba(145, 90, 255, 0.3);
+}
+
+/* Keyboard accessibility */
+.addItemForm button:focus-visible {
+    outline: 2px solid #b47aff;
+    outline-offset: 4px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .updateItemContainer {
+        padding: 40px 18px;
+    }
+
+    .addItemForm {
+        padding: 25px 20px;
+    }
+}
+
+/* Picture upload input */
+.addItemForm input[type="file"] {
+    padding: 10px;
+    cursor: pointer;
+    color: #aebfe8;
+}
+
+/* Style the file selection button */
+.addItemForm input[type="file"]::file-selector-button {
+    margin-right: 15px;
+    padding: 9px 15px;
+    border: 1px solid rgba(145, 110, 255, 0.4);
+    border-radius: 8px;
+    background: linear-gradient(110deg, #263f79, #503078);
+    color: #ffffff;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Hover effect */
+.addItemForm input[type="file"]::file-selector-button:hover {
+    background: linear-gradient(110deg, #3765b5, #7545a5);
+    border-color: #a77aff;
+}

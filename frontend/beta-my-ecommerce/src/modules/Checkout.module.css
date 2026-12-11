@@ -1,0 +1,106 @@
+
+/* MAIN CHECKOUT PAGE */
+.checkoutPage {
+    min-height: 100vh;
+    padding: 50px 20px;
+    background: #080e20;
+    color: #ffffff;
+}
+
+/* MAIN CONTENT CONTAINER */
+.checkoutContainer {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 35px;
+    background: rgba(15, 25, 50, 0.85);
+    border: 1px solid rgba(115, 130, 255, 0.2);
+    border-radius: 18px;
+    box-shadow: 0 0 25px rgba(70, 90, 200, 0.12);
+}
+
+/* PAGE TITLE */
+.checkoutTitle {
+    margin: 0 0 30px;
+    text-align: center;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    color: #dce5ff;
+    text-shadow: 0 0 12px rgba(105, 130, 255, 0.5);
+}
+
+/* CART SUMMARY AREA */
+.checkoutSummary {
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+/* CHECKOUT ERROR */
+.checkoutError {
+    margin: 20px 0;
+}
+
+/* PROCEED BUTTON */
+.checkoutButton {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    margin: 30px auto 10px;
+    padding: 15px 25px;
+    border: 1px solid rgba(170, 140, 255, 0.6);
+    border-radius: 10px;
+    background: linear-gradient(110deg, #354f9b, #6942a5);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* BUTTON HOVER EFFECT */
+.checkoutButton:hover {
+    background: linear-gradient(110deg, #4669c4, #8555c5);
+    border-color: #b69aff;
+    box-shadow: 0 0 18px rgba(140, 105, 255, 0.4);
+    transform: translateY(-2px);
+}
+
+/* KEYBOARD ACCESSIBILITY */
+.checkoutButton:focus-visible {
+    outline: 2px solid #b69aff;
+    outline-offset: 4px;
+}
+
+/* STRIPE PAYMENT AREA */
+.paymentContainer {
+    width: 100%;
+    margin-top: 30px;
+    padding: 25px;
+    border: 1px solid rgba(115, 130, 255, 0.2);
+    border-radius: 14px;
+    background: rgba(8, 14, 32, 0.65);
+}
+
+/* LOADING, EMPTY AND ERROR STATES */
+.checkoutStatus {
+    min-height: 70vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    background: #080e20;
+}
+
+/* RESPONSIVE LAYOUT */
+@media (max-width: 600px) {
+    .checkoutPage {
+        padding: 25px 12px;
+    }
+
+    .checkoutContainer {
+        padding: 22px 16px;
+    }
+
+    .paymentContainer {
+        padding: 18px 12px;
+    }
+}

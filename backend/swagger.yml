@@ -2,28 +2,46 @@ openapi: 3.0.3
 
 info:
   title: E-Commerce API
-  version: 1.0.0
   description: |
-    Backend API for an e-commerce system with authentication, cart management, and checkout transaction logic.
+    REST API for the Gaming Marketplace.
+
+    Authentication uses Passport.js and Express sessions.
+    Protected endpoints require the session cookie created after login.
+
+    Product images can be uploaded to Cloudinary.
+    Payments are processed using Stripe PaymentIntents.
+  version: 2.0.0
 
 servers:
-  - url: http://localhost:3000/api
+  - url: http://localhost:3000
+    description: Local development server
 
 tags:
-  - name: Auth
+  - name: Authentication
+    description: User authentication and account access
   - name: Users
+    description: User management
   - name: Products
-  - name: Cart
+    description: Product management
+  - name: Carts
+    description: Shopping cart management
+  - name: Cart Items
+    description: Shopping cart item management
   - name: Orders
-  - name: Checkout
+    description: Order management
+  - name: Order Items
+    description: Order item management
+  - name: Payments
+    description: Stripe payment webhook
 
 components:
 
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+      description: Express session cookie created after login.
 
   schemas:
 
@@ -32,14 +50,40 @@ components:
       properties:
         id:
           type: integer
-        name:
-          type: string
-        name_last:
+        username:
           type: string
         e_mail:
           type: string
+          format: email
+
+    UserRegistration:
+      type: object
+      required:
+        - username
+        - e_mail
+        - password
+      properties:
         username:
           type: string
+        e_mail:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+
+    UserLogin:
+      type: object
+      required:
+        - e_mail
+        - password
+      properties:
+        e_mail:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
 
     Product:
       type: object
@@ -49,13 +93,81 @@ components:
         name:
           type: string
         price:
-          type: integer
+          type: number
+          format: float
         stock_quantity:
           type: integer
+          nullable: true
+          description: Physical stock quantity. Must be null for digital products.
+        reserved_quantity:
+          type: integer
+          description: Quantity currently reserved for pending orders.
         description:
           type: string
         category:
           type: string
+        image_url:
+          type: string
+          nullable: true
+          format: uri
+        seller_id:
+          type: integer
+        product_type:
+          type: string
+          enum:
+            - physical
+            - digital
+        available_from:
+          type: string
+          format: date-time
+          nullable: true
+        available_until:
+          type: string
+          format: date-time
+          nullable: true
+
+    ProductInput:
+      type: object
+      required:
+        - name
+        - price
+        - product_type
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+          format: float
+        stock_quantity:
+          type: integer
+          nullable: true
+          description: Required and non-negative for physical products. Must be null for digital products.
+        description:
+          type: string
+        category:
+          type: string
+        image_url:
+          type: string
+          nullable: true
+          format: uri
+          description: Alternative to uploading an image file.
+        image:
+          type: string
+          format: binary
+          description: Optional image upload. Maximum file size 20 MB.
+        product_type:
+          type: string
+          enum:
+            - physical
+            - digital
+        available_from:
+          type: string
+          format: date-time
+          nullable: true
+        available_until:
+          type: string
+          format: date-time
+          nullable: true
 
     Cart:
       type: object
@@ -64,19 +176,16 @@ components:
           type: integer
         user_id:
           type: integer
-        created_at:
-          type: string
-          format: date-time
 
     CartItem:
       type: object
       properties:
+        cart_id:
+          type: integer
         product_id:
           type: integer
         quantity:
           type: integer
-        unit_price:
-          type: number
 
     Order:
       type: object
@@ -87,182 +196,1023 @@ components:
           type: integer
         total_price:
           type: number
+          format: float
         status:
           type: string
+          enum:
+            - pending
+            - paid
+            - shipped
+            - cancelled
+        payment_reference:
+          type: string
+          nullable: true
+        reservation_expires_at:
+          type: string
+          format: date-time
+          nullable: true
 
-security:
-  - bearerAuth: []
+    OrderInput:
+      type: object
+      required:
+        - total_price
+      properties:
+        total_price:
+          type: number
+          format: float
+          exclusiveMinimum: 0
+
+    OrderItem:
+      type: object
+      properties:
+        order_id:
+          type: integer
+        product_id:
+          type: integer
+        quantity:
+          type: integer
+        price_at_purchase:
+          type: number
+          format: float
+
+    CartItemInput:
+      type: object
+      required:
+        - cart_id
+        - product_id
+      properties:
+        cart_id:
+          type: integer
+        product_id:
+          type: integer
+        quantity:
+          type: integer
+          default: 1
+          minimum: 1
+
+    OrderItemInput:
+      type: object
+      required:
+        - order_id
+        - product_id
+        - quantity
+      properties:
+        order_id:
+          type: integer
+        product_id:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 1
+
+    QuantityInput:
+      type: object
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
 
 paths:
 
-  # =========================
-  # AUTH (Passport-based)
-  # =========================
+  # AUTHENTICATION
+
+  /auth/account:
+    get:
+      tags:
+        - Authentication
+      summary: Get the current authenticated account
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Current authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+
+  /auth/github:
+    get:
+      tags:
+        - Authentication
+      summary: Start GitHub OAuth authentication
+      responses:
+        '302':
+          description: Redirect to GitHub authentication
+
+  /auth/github/callback:
+    get:
+      tags:
+        - Authentication
+      summary: GitHub OAuth callback
+      responses:
+        '302':
+          description: Redirect after GitHub authentication
 
   /users/register:
     post:
-      tags: [Auth]
-      summary: Register new user
+      tags:
+        - Users
+      summary: Register a new user
       requestBody:
         required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
       responses:
-        201:
-          description: User created
+        '201':
+          description: User successfully registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Missing registration information
+        '409':
+          description: Email or username already exists
+        '500':
+          description: Server error
 
   /users/login:
     post:
-      tags: [Auth]
-      summary: Login user
+      tags:
+        - Users
+      summary: Log in using email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLogin'
       responses:
-        200:
-          description: Login successful
+        '200':
+          description: Login successful. A session cookie is established.
+          headers:
+            Set-Cookie:
+              description: Express session cookie.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Invalid login credentials
 
   /users/logout:
     post:
-      tags: [Auth]
-      summary: Logout user
+      tags:
+        - Users
+      summary: Log out the current session
       responses:
-        200:
-          description: Logged out
+        '200':
+          description: Successfully logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
 
   /users/me:
     get:
-      tags: [Auth]
-      summary: Get current authenticated user
+      tags:
+        - Users
+      summary: Get the current user's information
+      security:
+        - sessionAuth: []
       responses:
-        200:
-          description: Current user data
-
-  # =========================
-  # USERS (protected)
-  # =========================
-
-  /users:
-    get:
-      tags: [Users]
-      summary: Get all users (admin/debug use)
+        '200':
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
 
   /users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+
     get:
-      tags: [Users]
-      summary: Get user by ID
+      tags:
+        - Users
+      summary: Get a specific user
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: User information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid user ID
+        '403':
+          description: Forbidden
+        '404':
+          description: User not found
 
     put:
-      tags: [Users]
-      summary: Update user
+      tags:
+        - Users
+      summary: Update the current user's information
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+      responses:
+        '200':
+          description: User successfully updated
+        '400':
+          description: Invalid request
+        '403':
+          description: Forbidden
+        '404':
+          description: User not found
+        '500':
+          description: Server error
 
     delete:
-      tags: [Users]
-      summary: Delete user
+      tags:
+        - Users
+      summary: Delete the current user's account
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: User successfully deleted
+        '400':
+          description: Invalid user ID
+        '403':
+          description: Forbidden
+        '404':
+          description: User not found
 
-  # =========================
   # PRODUCTS
-  # =========================
 
   /products:
     get:
-      tags: [Products]
-      summary: Get all products (supports ?category)
+      tags:
+        - Products
+      summary: Get all available products
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '500':
+          description: Server error
 
     post:
-      tags: [Products]
-      summary: Create product
+      tags:
+        - Products
+      summary: Create a new product
+      description: |
+        The seller ID is obtained from the authenticated session.
+        Physical products require a non-negative stock quantity.
+        Digital products must have a null stock quantity.
+        An image can be uploaded or an existing image URL can be supplied.
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '201':
+          description: Product successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid product data or image upload error
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
+
+  /products/my-listings:
+    get:
+      tags:
+        - Products
+      summary: Get products listed by the authenticated seller
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Seller's products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
 
   /products/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+
     get:
-      tags: [Products]
-      summary: Get product by ID
+      tags:
+        - Products
+      summary: Get a specific product
+      responses:
+        '200':
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+        '400':
+          description: Request failed
 
     put:
-      tags: [Products]
-      summary: Update product
+      tags:
+        - Products
+      summary: Update a product
+      description: Only the product owner can update the product.
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '200':
+          description: Product successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid product data
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Product not found
+        '500':
+          description: Server error
 
     delete:
-      tags: [Products]
-      summary: Delete product
+      tags:
+        - Products
+      summary: Delete a product
+      description: Only the product owner can delete the product.
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Product successfully deleted
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Product not found
+        '500':
+          description: Server error
 
-  # =========================
-  # CART (USER DOMAIN)
-  # =========================
-
-  /carts/{id}:
-    get:
-      tags: [Cart]
-      summary: Get cart by ID
+  # CARTS
 
   /carts:
+    get:
+      tags:
+        - Carts
+      summary: Get the authenticated user's carts
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: List of carts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cart'
+        '401':
+          description: Unauthorized
+
     post:
-      tags: [Cart]
-      summary: Create cart for user
+      tags:
+        - Carts
+      summary: Create a new cart
+      description: The user ID is obtained from the authenticated session.
+      security:
+        - sessionAuth: []
+      responses:
+        '201':
+          description: Cart successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
 
   /carts/{id}:
-    put:
-      tags: [Cart]
-      summary: Update cart (user reassignment if needed)
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
 
-    delete:
-      tags: [Cart]
-      summary: Delete cart
-
-  # CART ITEMS (NOT A MAIN RESOURCE)
-  /carts/{cart_id}/items:
     get:
-      tags: [Cart]
-      summary: Get all items in cart
+      tags:
+        - Carts
+      summary: Get a specific cart
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Cart details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          description: Invalid cart ID
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart not found
 
-    post:
-      tags: [Cart]
-      summary: Add product to cart or increase quantity
-
-  /carts/{cart_id}/items/{product_id}:
     put:
-      tags: [Cart]
-      summary: Update quantity of item in cart
+      tags:
+        - Carts
+      summary: Update a cart
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Cart successfully updated
+        '400':
+          description: Invalid cart ID
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart not found
 
     delete:
-      tags: [Cart]
-      summary: Remove item from cart
-
-  # =========================
-  # CHECKOUT (IMPORTANT BUSINESS LOGIC)
-  # =========================
-
-  /carts/{cart_id}/checkout:
-    post:
-      tags: [Checkout]
-      summary: Convert cart into order
-      description: |
-        Creates an order from cart_items, calculates total price,
-        moves items into order_items, and clears the cart.
+      tags:
+        - Carts
+      summary: Delete a cart
+      security:
+        - sessionAuth: []
       responses:
-        201:
-          description: Order created successfully
-        400:
-          description: Cart empty or invalid
+        '200':
+          description: Cart successfully deleted
+        '400':
+          description: Invalid cart ID
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart not found
 
-  # =========================
-  # ORDERS (RESULT OF CHECKOUT)
-  # =========================
+  /carts/{id}/checkout:
+    post:
+      tags:
+        - Carts
+      summary: Create an order and initiate checkout
+      description: |
+        Creates an order from the authenticated user's cart.
+        Checks product prices and available stock.
+        Physical product quantities are reserved for 30 minutes.
+        A Stripe PaymentIntent is created for payment.
+
+        This endpoint initiates payment; it does not itself confirm
+        that payment has succeeded.
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Order and payment intent successfully created
+          content:
+            application/json:
+              schema:
+                type: object
+                description: Checkout response containing the created order and Stripe payment information.
+                additionalProperties: true
+        '400':
+          description: Cart is empty
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart not found
+        '409':
+          description: Product price changed or insufficient stock
+        '500':
+          description: Server error
+
+  # CART ITEMS
+
+  /cart_items:
+    get:
+      tags:
+        - Cart Items
+      summary: Get cart items
+      description: |
+        If cart_id is supplied, returns items belonging to that cart.
+        Otherwise, returns the authenticated user's cart items.
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: cart_id
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Cart items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CartItem'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart not found
+        '500':
+          description: Server error
+
+    post:
+      tags:
+        - Cart Items
+      summary: Add a product to a cart
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemInput'
+      responses:
+        '201':
+          description: Cart item successfully added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItem'
+        '400':
+          description: Invalid cart or product details
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart not found
+        '500':
+          description: Server error
+
+  /cart_items/{cart_id}/{product_id}:
+    parameters:
+      - name: cart_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      tags:
+        - Cart Items
+      summary: Get a specific cart item
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Cart item details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItem'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart item or cart not found
+
+    put:
+      tags:
+        - Cart Items
+      summary: Update a cart item's quantity
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuantityInput'
+      responses:
+        '200':
+          description: Cart item successfully updated
+        '400':
+          description: Invalid quantity
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart item or cart not found
+
+    delete:
+      tags:
+        - Cart Items
+      summary: Remove an item from a cart
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Cart item successfully removed
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Cart item or cart not found
+
+  # ORDERS
 
   /orders:
     get:
-      tags: [Orders]
-      summary: Get all orders for logged-in user
+      tags:
+        - Orders
+      summary: Get the authenticated user's orders
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: List of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
 
     post:
-      tags: [Orders]
-      summary: (internal/testing) Create order manually
+      tags:
+        - Orders
+      summary: Create an order
+      description: |
+        Creates an order using the supplied total price.
+        The authenticated user's ID is used.
+        The normal shopping checkout flow should use POST /carts/{id}/checkout.
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+      responses:
+        '201':
+          description: Order successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid total price
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
 
   /orders/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+
     get:
-      tags: [Orders]
-      summary: Get order by ID
+      tags:
+        - Orders
+      summary: Get a specific order
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid order ID
+        '403':
+          description: Forbidden
+        '404':
+          description: Order not found
+
+    put:
+      tags:
+        - Orders
+      summary: Update an order's total price
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+      responses:
+        '200':
+          description: Order successfully updated
+        '400':
+          description: Invalid total price or order ID
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Order not found
 
     delete:
-      tags: [Orders]
-      summary: Delete order
+      tags:
+        - Orders
+      summary: Delete an order
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Order successfully deleted
+        '400':
+          description: Invalid order ID
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Order not found
 
-  /orders/{order_id}/items:
+  # ORDER ITEMS
+
+  /order_items:
     get:
-      tags: [Orders]
-      summary: Get items inside an order
+      tags:
+        - Order Items
+      summary: Get the authenticated user's order items
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: List of order items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderItem'
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
+
+    post:
+      tags:
+        - Order Items
+      summary: Add an item to a pending order
+      description: Only the owner of a pending order can add items.
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderItemInput'
+      responses:
+        '201':
+          description: Order item successfully added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderItem'
+        '400':
+          description: Invalid order details or order is no longer pending
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Order not found
+        '500':
+          description: Server error
+
+  /order_items/{order_id}/{product_id}:
+    parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      tags:
+        - Order Items
+      summary: Get a specific order item
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Order item details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderItem'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Order or order item not found
+
+    put:
+      tags:
+        - Order Items
+      summary: Update an item in a pending order
+      description: Only the owner of a pending order can update its items.
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuantityInput'
+      responses:
+        '200':
+          description: Order item successfully updated
+        '400':
+          description: Invalid quantity or order is no longer pending
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Order or order item not found
+        '500':
+          description: Server error
+
+    delete:
+      tags:
+        - Order Items
+      summary: Delete an item from a pending order
+      description: Only the owner of a pending order can delete its items.
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Order item successfully deleted
+        '400':
+          description: Order is no longer pending
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Order or order item not found
+        '500':
+          description: Server error
+
+  # STRIPE WEBHOOK
+
+  /stripe/webhook:
+    post:
+      tags:
+        - Payments
+      summary: Receive Stripe webhook events
+      description: |
+        Receives Stripe events and verifies the Stripe signature.
+
+        Handles:
+        - payment_intent.succeeded
+
+        The successful payment event extracts order_id from the
+        PaymentIntent metadata and processes the successful payment.
+
+        payment_intent.payment_failed is recognised but its handling
+        is not currently implemented.
+      parameters:
+        - name: Stripe-Signature
+          in: header
+          required: true
+          description: Stripe webhook signature used to verify the event.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Raw Stripe event payload.
+              additionalProperties: true
+      responses:
+        '200':
+          description: Webhook event received
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: boolean
+                    example: true
+        '500':
+          description: Webhook verification or processing error

@@ -1,0 +1,151 @@
+
+/* Main page */
+.myListingsContainer {
+    min-height: 100vh;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 55px 35px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(45, 75, 160, 0.18),
+            transparent 55%
+        ),
+        #080e20;
+
+    color: #e8eeff;
+}
+
+/* Page heading */
+.myListingsContainer h1 {
+    margin: 0;
+    text-align: center;
+
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    color: #ffffff;
+    text-shadow: 0 0 18px rgba(65, 120, 255, 0.4);
+}
+
+/* Subtitle */
+.subtitle {
+    margin: 12px 0 45px;
+    text-align: center;
+
+    color: #b47aff;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+}
+
+/* Product grid */
+.listingsGrid {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 28px;
+
+    align-items: stretch;
+}
+
+/* Individual listing card */
+.listingCard {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+
+    padding: 15px;
+
+    border: 1px solid rgba(115, 105, 220, 0.2);
+    border-radius: 16px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(25, 38, 75, 0.75),
+        rgba(30, 25, 65, 0.75)
+    );
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Card hover */
+.listingCard:hover {
+    transform: translateY(-4px);
+    border-color: rgba(160, 120, 255, 0.55);
+
+    box-shadow:
+        0 10px 28px rgba(50, 80, 190, 0.15),
+        0 0 18px rgba(150, 90, 255, 0.1);
+}
+
+/* Edit button */
+.editButton {
+    align-self: center;
+    width: 85%;
+    padding: 11px 18px;
+
+    border: 1px solid rgba(145, 110, 255, 0.35);
+    border-radius: 12px;
+
+    background: linear-gradient(
+        110deg,
+        rgba(35, 65, 125, 0.8),
+        rgba(65, 40, 115, 0.8)
+    );
+
+    color: #ded7ff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+
+    text-align: center;
+    text-decoration: none;
+
+    transition: all 0.3s ease;
+}
+
+/* Edit button hover */
+.editButton:hover {
+    transform: translateY(-2px);
+
+    background: linear-gradient(
+        110deg,
+        #326ac5,
+        #8750c9
+    );
+
+    border-color: #b47aff;
+    color: #ffffff;
+
+    box-shadow: 0 0 18px rgba(145, 90, 255, 0.25);
+}
+
+/* Keyboard accessibility */
+.editButton:focus-visible {
+    outline: 2px solid #b47aff;
+    outline-offset: 4px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .myListingsContainer {
+        padding: 40px 18px;
+    }
+
+    .listingsGrid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+    }
+}

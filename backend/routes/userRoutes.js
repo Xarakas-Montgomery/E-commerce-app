@@ -22,6 +22,12 @@ const { ensureAuthenticated } = require('../config/auth');
   }
 });*/
 
+// GET CURRENT USER
+router.get('/me', ensureAuthenticated, (req, res) => {
+  const { password, ...safeUser } = req.user;
+  res.json(safeUser);
+});
+
 //GET SINGLE USER
 router.get('/:id', ensureAuthenticated, async (req, res) => {
   try {
@@ -53,10 +59,13 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
 });
 
 //REGISTERING NEW USERS
-router.post('/register', async (req, res) => {
+//Registering with username, e-mail, password, firstname and lastname TOGETHER
+/*router.post('/register', async (req, res) => {
+
   try {
     const { name, name_last, e_mail, password, username } = req.body;
     const getEmail = await db.getUserByEmail(e_mail);
+
     if (!getEmail) {
       //const hashedPassword = await bcrypt.hash(password, 10);
       const newUser = await db.createUser(name, name_last, e_mail, password, username);
@@ -64,9 +73,46 @@ router.post('/register', async (req, res) => {
     } else {
       res.status(409).json({ message: 'Email used already or incorrect.' })
     }
+
   } catch (error) {
     console.error(`Creation failed: ${error}`);
     res.status(400).json({ message: 'Request failed!' })
+  }
+});*/
+
+// REGISTERING NEW USERS
+router.post('/register', async (req, res) => {
+  try {
+    const { e_mail, password, username } = req.body;
+
+    // Check that all required fields are provided
+    if (!e_mail || !password || !username) {
+      return res.status(400).json({ message: 'Please provide an email, username and password.' });
+    }
+
+    // Check if the email & is already registered
+    const getEmail = await db.getUserByEmail(e_mail);
+    const getUsername = await db.getUsername(username);
+
+    if (getEmail || getUsername) {
+      return res.status(409).json({ message: 'Email or username already used or incorrect.' });
+    } 
+
+      const newUser = await db.createUser(e_mail, password, username);
+      return res.status(201).send(newUser);
+      
+  } catch (error) {
+    console.error(`Creation failed: ${error}`);
+
+    if (error.code === '23505') {
+        return res.status(409).json({
+            message: 'Email or username already in use.'
+        });
+    }
+
+    return res.status(500).json({
+        message: 'Request failed!'
+    });
   }
 });
 
@@ -97,12 +143,6 @@ router.post('/logout', (req, res) => {
   });
 });
 
-// GET CURRENT USER
-router.get('/me', ensureAuthenticated, (req, res) => {
-  const { password, ...safeUser } = req.user;
-  res.json(safeUser);
-});
-
 //UPDATING USERS
 router.put('/:id', ensureAuthenticated, async (req, res) => {
   try {
@@ -110,7 +150,7 @@ router.put('/:id', ensureAuthenticated, async (req, res) => {
     if (isNaN(id)) {
       return res.status(400).json({ message: 'Invalid ID' });
     }
-    const { name, name_last, e_mail, password, username } = req.body;
+    const {e_mail, password, username } = req.body;
 
     const user = await db.getUserById(id);
 
@@ -125,7 +165,7 @@ router.put('/:id', ensureAuthenticated, async (req, res) => {
     }
 
     // 3. Update user
-    const updatedUser = await db.updateUser( id, name, name_last, e_mail, password, username);
+    const updatedUser = await db.updateUser(id, e_mail, password, username);
 
     res.status(200).json(updatedUser);
 
@@ -156,9 +196,8 @@ router.delete('/:id', ensureAuthenticated, async (req, res) => {
     }
 
     // 3. Delete user
-    const deletedUser = await db.deleteUser(id);
-
-    res.status(200).json(deletedUser);
+    await db.deleteUser(id);
+    res.status(200).json({message: 'User deleted.'});
 
   } catch (error) {
     console.error(`Delete failed: ${error}`);

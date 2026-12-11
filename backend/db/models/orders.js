@@ -3,9 +3,22 @@ const { pool } = require('../index');
 //HELPER FUNCTIONS FOR ORDERS
 const getOrders = async (user_id) => {
     const result = await pool.query(
-        `SELECT * FROM orders 
-        WHERE user_id = $1 
-        ORDER BY id ASC`,
+        `SELECT orders.id as "Order ID",
+            orders.status,
+            orders.total_price,
+            orders.created_at as "Date",
+            products.name,
+            products.id as "Product ID",
+            products.image_url,
+            order_items.quantity,
+            order_items.price_at_purchase
+            FROM orders
+            LEFT JOIN order_items
+            ON orders.id = order_items.order_id
+            LEFT JOIN products
+            ON products.id = order_items.product_id
+            WHERE orders.user_id = $1
+            ORDER BY "Date" DESC`,
         [user_id]
     );
     return result.rows;
@@ -13,23 +26,38 @@ const getOrders = async (user_id) => {
 
 const getOrder = async (id) => {
     const result = await pool.query(`
-        SELECT * FROM orders WHERE id = $1`,
+        SELECT orders.user_id,
+            orders.id as "Order ID",
+            orders.status,
+            orders.total_price,
+            orders.created_at as "Date",
+            products.name,
+            products.id as "Product ID",
+            products.image_url,
+            order_items.quantity,
+            order_items.price_at_purchase
+            FROM orders
+            LEFT JOIN order_items
+            ON orders.id = order_items.order_id
+            LEFT JOIN products
+            ON products.id = order_items.product_id
+            WHERE orders.id = $1`,
         [id]
     );
     if (result.rows.length) {
-        return result.rows[0]
+        return result.rows
     } else {
         return null;
     }
 };
 
-const createOrder = async (total_price, user_id ) => {
+const createOrder = async (total_price, user_id,  cart_id ) => {
     try {
         const result = await pool.query(
-            `INSERT INTO orders (total_price, user_id)
-            Values ( $1, $2)
+            `INSERT INTO orders (total_price, user_id, cart_id)
+            Values ( $1, $2, $3)
             RETURNING *`,
-            [total_price, user_id]
+            [total_price, user_id, cart_id]
         );
         return result.rows[0];
     } catch (error) {

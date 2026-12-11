@@ -1,0 +1,90 @@
+/* MAIN CART PAGE */
+.cartPage {
+  min-height: calc(100vh - 150px);
+  padding: 50px 25px;
+
+  /* Subtle blue and violet ambient lighting */
+  background:
+    radial-gradient(circle at 15% 20%, rgba(40, 123, 255, 0.10), transparent 40%),
+    radial-gradient(circle at 85% 75%, rgba(155, 92, 255, 0.10), transparent 40%),
+    #080d1c;
+}
+
+/* MAIN CONTENT CONTAINER */
+.cartContainer {
+  width: 100%;
+  max-width: 1100px; /* Prevents content from stretching too far */
+  margin: 0 auto; /* Centres the container horizontally */
+}
+
+/* PAGE TITLE */
+.cartTitle {
+  margin: 0 0 30px;
+  color: #e8f0ff;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(40, 123, 255, 0.5);
+}
+
+/* CHECKOUT BUTTON */
+.checkoutButton {
+  display: block;
+  margin: 30px 0 0 auto; /* Pushes button to the right */
+  padding: 14px 25px;
+
+  color: #ffffff;
+  background: linear-gradient(110deg, #287bff, #7448df);
+
+  border: 1px solid rgba(155, 92, 255, 0.6);
+  border-radius: 6px;
+
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  box-shadow: 0 0 15px rgba(40, 123, 255, 0.2);
+
+  /* Smoothly animates movement and shadow changes */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* CHECKOUT BUTTON HOVER */
+.checkoutButton:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 22px rgba(40, 123, 255, 0.4);
+}
+
+/* LOADING, EMPTY CART AND ERROR MESSAGES */
+.cartMessage {
+  max-width: 600px;
+  margin: 60px auto;
+  padding: 30px;
+
+  color: #b9c9e8;
+  text-align: center;
+
+  background: rgba(17, 26, 53, 0.85);
+  border: 1px solid rgba(40, 123, 255, 0.3);
+  border-radius: 12px;
+
+  /* Blurs whatever is visually behind this message */
+  backdrop-filter: blur(12px);
+
+  box-shadow: 0 0 25px rgba(40, 123, 255, 0.1);
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 480px) {
+  .cartPage {
+    padding: 30px 15px;
+  }
+
+  .cartTitle {
+    font-size: 1.6rem;
+  }
+
+  .checkoutButton {
+    width: 100%;
+  }
+}

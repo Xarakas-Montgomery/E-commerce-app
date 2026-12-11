@@ -1,0 +1,186 @@
+/* CART SUMMARY CONTAINER */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* SUMMARY HEADING */
+.summaryTitle {
+  margin: 0 0 5px;
+  color: #e8f0ff;
+  font-size: 1.5rem;
+  letter-spacing: 1px;
+}
+
+/* INDIVIDUAL PRODUCT CARD */
+.productCard {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 25px;
+  align-items: center;
+
+  padding: 22px;
+
+  background: rgba(17, 26, 53, 0.85);
+  border: 1px solid rgba(40, 123, 255, 0.25);
+  border-radius: 12px;
+
+  /* Blurs content behind the semi-transparent card */
+  backdrop-filter: blur(12px);
+
+  box-shadow: 0 0 20px rgba(40, 123, 255, 0.08);
+
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* PRODUCT CARD WITHOUT AN IMAGE */
+.noImage {
+    grid-template-columns: 1fr;
+}
+
+/* Subtle glow when hovering over a product card */
+.productCard:hover {
+  border-color: rgba(155, 92, 255, 0.6);
+  box-shadow: 0 0 20px rgba(155, 92, 255, 0.12);
+}
+
+/* PRODUCT IMAGE */
+.productImage {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+
+  background: rgba(8, 13, 28, 0.7);
+  border-radius: 8px;
+}
+
+/* PRODUCT INFORMATION */
+.productInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* PRODUCT NAME */
+.productName {
+  margin: 0;
+  color: #e8f0ff;
+  font-size: 1.2rem;
+}
+
+/* GENERAL PRODUCT TEXT */
+.productText {
+  margin: 0;
+  color: #9eafd0;
+  font-size: 0.9rem;
+}
+
+/* QUANTITY CONTROLS */
+.quantityControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* QUANTITY VALUE */
+.quantity {
+  margin: 0;
+  min-width: 85px;
+  color: #e8f0ff;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* PLUS AND MINUS BUTTONS */
+.quantityButton {
+  width: 32px;
+  height: 32px;
+
+  color: #ffffff;
+  background: rgba(40, 123, 255, 0.15);
+
+  border: 1px solid rgba(40, 123, 255, 0.5);
+  border-radius: 6px;
+
+  font-size: 1.1rem;
+  cursor: pointer;
+
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.quantityButton:hover {
+  background: rgba(40, 123, 255, 0.4);
+  box-shadow: 0 0 10px rgba(40, 123, 255, 0.3);
+}
+
+/* REMOVE ITEM BUTTON */
+.removeButton {
+  align-self: flex-start;
+  padding: 7px 12px;
+
+  color: #ff8296;
+  background: rgba(255, 70, 100, 0.08);
+
+  border: 1px solid rgba(255, 70, 100, 0.35);
+  border-radius: 5px;
+
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.removeButton:hover {
+  background: rgba(255, 70, 100, 0.2);
+  box-shadow: 0 0 10px rgba(255, 70, 100, 0.2);
+}
+
+/* PRODUCT PRICE */
+.price {
+  margin: 0;
+  color: #b9c9e8;
+  font-size: 0.9rem;
+}
+
+/* PRODUCT SUBTOTAL */
+.subtotal {
+  margin: 0;
+  color: #a77aff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* ORDER TOTAL */
+.total {
+  align-self: flex-end;
+  margin: 10px 0 0;
+
+  color: #e8f0ff;
+  font-size: 1.5rem;
+
+  text-shadow: 0 0 10px rgba(40, 123, 255, 0.4);
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 600px) {
+  .productCard {
+    grid-template-columns: 1fr; /* Stacks image and information vertically */
+    gap: 15px;
+    padding: 18px;
+  }
+
+  .productImage {
+    height: 180px;
+  }
+
+  .quantityControls {
+    flex-wrap: wrap;
+  }
+
+  .total {
+    align-self: stretch;
+    text-align: right;
+  }
+}

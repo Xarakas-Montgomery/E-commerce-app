@@ -1,0 +1,119 @@
+/* FULL PAGE BACKGROUND FOR LOADING, ERROR AND EMPTY STATES */
+.statusPage {
+    min-height: calc(100vh - 150px);
+    padding: 50px 25px;
+
+    background:
+        radial-gradient(circle at 15% 20%, rgba(40, 123, 255, 0.10), transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(155, 92, 255, 0.10), transparent 40%),
+        #080d1c;
+}
+
+.statusResult {
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 40px 20px;
+    margin: 30px auto;
+    max-width: 650px;
+
+    background: rgba(17, 26, 53, 0.75);
+    border: 1px solid rgba(40, 123, 255, 0.3);
+    border-radius: 18px;
+
+    /* Blurs the content visually behind the semi-transparent container. */
+    backdrop-filter: blur(12px);
+
+    box-shadow: 0 0 25px rgba(40, 123, 255, 0.08);
+    text-align: center;
+}
+
+.icon {
+    flex-shrink: 0;
+}
+
+.title {
+    margin: 0;
+    color: #e8f0ff;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.message {
+    max-width: 450px;
+    margin: 0;
+    color: #b9c9e8;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* LOADING */
+.loading {
+    border-color: rgba(40, 123, 255, 0.5);
+    box-shadow: 0 0 25px rgba(40, 123, 255, 0.12);
+}
+
+.loading .icon {
+    color: #287bff;
+    animation: spin 1.5s linear infinite;
+}
+
+/* ERROR */
+.error {
+    border-color: rgba(255, 80, 110, 0.45);
+    box-shadow: 0 0 25px rgba(255, 80, 110, 0.08);
+}
+
+.error .icon {
+    color: #ff607c;
+}
+
+/* EMPTY */
+.empty {
+    border-color: rgba(155, 92, 255, 0.4);
+    box-shadow: 0 0 25px rgba(155, 92, 255, 0.08);
+}
+
+.empty .icon {
+    color: #a77aff;
+}
+
+/* SUCCESS */
+.success {
+    border-color: rgba(50, 220, 150, 0.4);
+    box-shadow: 0 0 25px rgba(50, 220, 150, 0.08);
+}
+
+.success .icon {
+    color: #4ade80;
+}
+
+/* Rotates the loading icon continuously. */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Adjusts the component for smaller screens. */
+@media (max-width: 480px) {
+    .statusResult {
+        min-height: 280px;
+        padding: 30px 15px;
+    }
+
+    .title {
+        font-size: 1.25rem;
+    }
+
+    .message {
+        font-size: 0.9rem;
+    }
+}

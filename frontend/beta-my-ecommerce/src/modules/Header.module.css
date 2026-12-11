@@ -1,0 +1,105 @@
+/* MAIN HEADER CONTAINER */
+.header {
+  position: relative; /* Allows positioning of decorative elements inside it */
+
+  display: flex;
+  align-items: center; /* Vertically centres the logo */
+  justify-content: center; /* Horizontally centres the logo */
+
+  min-height: 30px; /* Minimum height of the Header */
+  padding: 25px 20px;
+
+  /* Creates the dark navy gradient background */
+  background: linear-gradient(110deg, #080d1c, #111a35, #080d1c);
+
+  border-bottom: 1px solid rgba(40, 123, 255, 0.3);
+
+  overflow: hidden; /* Prevents decorative effects from spilling outside */
+}
+
+/* DECORATIVE NEON LINE AT THE BOTTOM OF THE HEADER */
+.header::after {
+  content: ""; /* Creates an empty decorative pseudo-element */
+
+  position: absolute;
+  bottom: 0; /* Places the line at the bottom of the Header */
+  left: 20%;
+
+  width: 60%;
+  height: 1px;
+
+  /* Blue-to-violet gradient with transparent edges */
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #287bff,
+    #9b5cff,
+    transparent
+  );
+
+  /* Adds a blue neon glow around the line */
+  box-shadow: 0 0 12px #287bff;
+}
+
+/* LOGO CONTAINER */
+.brand {
+  text-align: center;
+  position: relative;
+  z-index: 1; /* Keeps the logo above decorative elements */
+}
+
+/* MAIN LOGO TITLE */
+.title {
+  display: flex;
+  flex-direction: column; /* Places TRALLALLERO above GAMING */
+  align-items: center;
+
+  margin: 0;
+  gap: 5px; /* Space between the two lines */
+}
+
+/* STORE NAME */
+.mainName {
+  color: #e8f0ff;
+
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  /* Responsive font size: minimum 2rem, maximum 3.5rem */
+
+  font-weight: 800;
+  letter-spacing: 5px; /* Space between letters */
+
+  /* Blue neon glow around the store name */
+  text-shadow: 0 0 12px rgba(40, 123, 255, 0.7);
+}
+
+/* GAMING SUBTITLE */
+.subtitle {
+  color: #a77aff;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 10px;
+
+  text-transform: uppercase; /* Forces letters to uppercase */
+
+  /* Violet neon glow around the subtitle */
+  text-shadow: 0 0 10px rgba(155, 92, 255, 0.8);
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 480px) {
+  /* Reduces letter spacing on smaller screens */
+  .mainName {
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    letter-spacing: 7px;
+  }
+
+  /* Makes the Header slightly shorter on mobile */
+  .header {
+    min-height: 120px;
+  }
+}
+

@@ -1,0 +1,145 @@
+/* Individual product card */
+.productCard {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+
+    background: linear-gradient(
+        145deg,
+        rgba(20, 30, 60, 0.95),
+        rgba(10, 16, 36, 0.98)
+    );
+
+    border: 1px solid rgba(75, 130, 255, 0.2);
+    border-radius: 18px;
+
+    /* Removes the default underline and link color. */
+    text-decoration: none;
+    color: inherit;
+
+    /* Creates a subtle shadow around the card. */
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+
+    /* Makes hover changes smooth rather than instant. */
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+/* Hover effect when the customer points at a card. */
+.productCard:hover {
+    transform: translateY(-6px);
+    border-color: rgba(65, 145, 255, 0.65);
+
+    /* Adds a subtle blue glow around the card. */
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.35),
+        0 0 20px rgba(40, 123, 255, 0.15);
+}
+
+/* Product image */
+.productImage {
+    display: block;
+    width: 100%;
+    height: 230px;
+
+    object-fit: contain;
+
+    padding: 20px;
+    background: rgba(5, 10, 25, 0.45);
+
+    transition: transform 0.4s ease;
+}
+
+.productImageContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 230px;
+    padding: 20px;
+    background: rgba(5, 10, 25, 0.45);
+}
+
+/* Slightly enlarges the image when hovering over the card. */
+.productCard:hover .productImage {
+    transform: scale(1.05);
+}
+
+/* Information below the image */
+.productInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 16px 22px;
+}
+
+/* Product category */
+.productCategory {
+    align-self: flex-start;
+
+    margin: 0;
+    padding: 5px 11px;
+
+    color: #9cafff;
+    background: rgba(100, 110, 255, 0.12);
+
+    border: 1px solid rgba(130, 140, 255, 0.2);
+    border-radius: 20px;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Product name */
+.productName {
+    margin: 0;
+
+    color: #e8f0ff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* Product price */
+.productPrice {
+    margin: 0;
+
+    color: #65a5ff;
+    font-size: 1.3rem;
+    font-weight: 700;
+
+    /* Gives the price a subtle futuristic glow. */
+    text-shadow: 0 0 12px rgba(65, 145, 255, 0.25);
+}
+
+/* Keyboard accessibility: visible focus when navigating with Tab. */
+.productCard:focus-visible {
+    outline: 2px solid #65a5ff;
+    outline-offset: 4px;
+}
+
+/* Adjustments for smaller screens. */
+@media (max-width: 480px) {
+    .productImage {
+        height: 190px;
+        padding: 15px;
+    }
+
+    .productInfo {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .productName {
+        font-size: 1rem;
+    }
+
+    .productPrice {
+        font-size: 1.15rem;
+    }
+}

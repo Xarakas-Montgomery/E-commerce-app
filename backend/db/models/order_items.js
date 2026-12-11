@@ -1,11 +1,15 @@
 const { pool } = require('../index');
 
 //HELPER FUNCTIONS FOR ORDER_ITEMS
-const getItemsOrder = async () => {
+const getItemsOrder = async (user_id) => {
     const result = await pool.query(
-        `SELECT * FROM order_items`
+        `SELECT order_items.*
+         FROM order_items
+         JOIN orders ON order_items.order_id = orders.id
+         WHERE orders.user_id = $1`,
+        [user_id]
     );
-    return result.rows
+    return result.rows;
 };
 
 const getItemById = async (order_id, product_id) => {
@@ -47,7 +51,7 @@ const addItemToOrder = async (order_id, product_id, quantity) => {
     }
   };
 
-const updateItemOrder = async (quantity, order_id, product_id) => {
+const updateItemOrder = async (order_id, product_id, quantity) => {
     try {
         if (quantity <= 0) {
             const deleteResult = await pool.query(

@@ -63,13 +63,21 @@ const getAllCartItems = async () => {
 
 const getCartItems = async (cart_id) => {
     const result = await pool.query(
-        `SELECT * FROM cart_items 
-        WHERE cart_id = $1 
-        ORDER BY product_id ASC`,
+        `SELECT cart_items.cart_id as "Cart number",
+        products.name as "Name",
+        cart_items.product_id as "Product number",
+        cart_items.quantity as "Qty.",
+        cart_items.unit_price as "Price",
+        products.image_url
+        FROM cart_items
+        JOIN products
+        ON cart_items.product_id = products.id
+        WHERE cart_id = $1;`,
         [cart_id]
     );
+
     return result.rows;
-};
+}
 
 const updateCartItem = async (cart_id, product_id, quantity) => {
 //IF QUANTITY IS 0 OR LESS => REMOVE ITEM

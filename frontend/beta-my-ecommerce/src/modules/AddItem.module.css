@@ -1,0 +1,200 @@
+.addItemContainer {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: #080e20;
+}
+
+.addItemForm {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 35px;
+    background: linear-gradient(145deg, #101b35, #0b1429);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 16px;
+    box-shadow: 0 0 25px rgba(23, 105, 255, 0.12);
+}
+
+.addItemForm label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.addItemForm input {
+    width: 100%;
+    padding: 12px 14px;
+
+    background: #080e20;
+    color: #ffffff;
+
+    border: 1px solid rgba(100, 140, 200, 0.3);
+    border-radius: 8px;
+
+    font-size: 14px;
+    outline: none;
+
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.addItemForm input:focus {
+    border-color: #3985ff;
+    box-shadow: 0 0 10px rgba(57, 133, 255, 0.3);
+}
+
+.addItemSubmit {
+    padding: 13px 20px;
+    margin-top: 10px;
+
+    background: linear-gradient(135deg, #1769ff, #762cff);
+    color: #ffffff;
+
+    border: 1px solid rgba(120, 160, 255, 0.5);
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    box-shadow: 0 0 15px rgba(23, 105, 255, 0.25);
+
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.addItemSubmit:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 0 22px rgba(23, 105, 255, 0.5);
+}
+
+.addItemSubmit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.addItemTitle {
+    margin-bottom: 25px;
+    color: #ffffff;
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 700;
+    text-align: center;
+    text-shadow: 0 0 15px rgba(57, 133, 255, 0.35);
+}
+
+.addItemForm textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px 14px;
+
+    background: #080e20;
+    color: #ffffff;
+
+    border: 1px solid rgba(100, 140, 200, 0.3);
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-family: inherit;
+    
+    /*lets users make the description taller, but not wider.*/
+    resize: vertical;
+    outline: none;
+
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.addItemForm textarea:focus {
+    border-color: #3985ff;
+    box-shadow: 0 0 10px rgba(57, 133, 255, 0.3);
+}
+
+@media (max-width: 600px) {
+    .addItemForm {
+        padding: 22px;
+    }
+
+    .addItemContainer {
+        padding: 25px 15px;
+    }
+}
+
+/*When fields are empty, inputs will flash red with a small animated message appearance below quantity*/
+.missingField {
+    border: 1px solid rgba(230, 75, 85, 0.8) !important;
+    animation: missingFieldPulse 1.2s ease-in-out 2;
+}
+
+/*
+@keyframes defines the animation.
+50% represents the middle of the animation.
+100% returns the border to its original red appearance.
+1.2s controls the duration.
+2 means it pulses twice.
+*/
+
+@keyframes missingFieldPulse {
+    0%, 100% {
+        border-color: rgba(230, 75, 85, 0.8);
+        box-shadow: 0 0 0 rgba(230, 75, 85, 0);
+    }
+
+    50% {
+        border-color: rgba(230, 75, 85, 0.35);
+        box-shadow: 0 0 8px rgba(230, 75, 85, 0.2);
+    }
+}
+
+.validationMessage {
+    color: #e06b75;
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0;
+    padding: 0 4px;
+
+    animation: messageAppear 0.35s ease-out;
+}
+
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Picture upload input */
+.addItemForm input[type="file"] {
+    padding: 10px;
+    cursor: pointer;
+    color: #aebfe8;
+}
+
+/* Style the file selection button */
+.addItemForm input[type="file"]::file-selector-button {
+    margin-right: 15px;
+    padding: 9px 15px;
+    border: 1px solid rgba(145, 110, 255, 0.4);
+    border-radius: 8px;
+    background: linear-gradient(110deg, #263f79, #503078);
+    color: #ffffff;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Hover effect */
+.addItemForm input[type="file"]::file-selector-button:hover {
+    background: linear-gradient(110deg, #3765b5, #7545a5);
+    border-color: #a77aff;
+}

@@ -1,0 +1,153 @@
+
+/* Main profile page */
+.profileContainer {
+    min-height: 100vh;
+    padding: 60px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(45, 75, 160, 0.18), transparent 55%),
+        #080e20;
+
+    color: #e8eeff;
+}
+
+/* Page title */
+.profileContainer h1 {
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #ffffff;
+    text-shadow: 0 0 18px rgba(65, 120, 255, 0.4);
+}
+
+/* Welcome message */
+.profileContainer h2 {
+    margin: 0 0 45px;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: 500;
+    color: #aebfe8;
+}
+
+/* Username purple accent */
+.profileContainer h2 span {
+    color: #b47aff;
+    text-shadow: 0 0 12px rgba(180, 122, 255, 0.45);
+}
+
+/* Profile menu links */
+.profileContainer a {
+    width: 100%;
+    max-width: 340px;
+    min-height: 52px;
+    margin-bottom: 13px;
+    padding: 13px 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(145, 110, 255, 0.3);
+    border-radius: 14px;
+
+    background: linear-gradient(
+        110deg,
+        rgba(30, 45, 85, 0.8),
+        rgba(48, 30, 85, 0.65)
+    );
+
+    color: #d9d4ff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-decoration: none;
+
+    transition: all 0.3s ease;
+}
+
+/* Purple-blue hover effect */
+.profileContainer a:hover {
+    transform: translateY(-3px) scale(1.02);
+    border-color: #a77aff;
+
+    background: linear-gradient(
+        110deg,
+        rgba(45, 100, 190, 0.9),
+        rgba(130, 65, 200, 0.9)
+    );
+
+    color: #ffffff;
+
+    box-shadow:
+        0 0 12px rgba(100, 110, 255, 0.3),
+        0 0 25px rgba(160, 90, 255, 0.2);
+}
+
+/* Keyboard accessibility */
+.profileContainer a:focus-visible {
+    outline: 2px solid #b47aff;
+    outline-offset: 4px;
+}
+
+/* Logout button */
+.profileContainer button {
+    width: 100%;
+    max-width: 340px;
+    min-height: 48px;
+    margin-top: 20px;
+    padding: 12px 22px;
+
+    border: 1px solid rgba(255, 100, 130, 0.3);
+    border-radius: 14px;
+
+    background: rgba(75, 28, 48, 0.55);
+    color: #ffb8c2;
+
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Logout hover effect */
+.profileContainer button:hover {
+    transform: translateY(-2px);
+
+    background: linear-gradient(
+        110deg,
+        #792e59,
+        #a33d70
+    );
+
+    border-color: #ff8eae;
+    color: #ffffff;
+
+    box-shadow: 0 0 18px rgba(255, 80, 140, 0.2);
+}
+
+/* Keyboard accessibility */
+.profileContainer button:focus-visible {
+    outline: 2px solid #ff8eae;
+    outline-offset: 4px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .profileContainer {
+        padding: 45px 20px;
+    }
+
+    .profileContainer h2 {
+        margin-bottom: 32px;
+    }
+
+    .profileContainer a,
+    .profileContainer button {
+        max-width: 100%;
+    }
+}

@@ -1,327 +1,306 @@
-const pool = require('../index');
-
-// OLD VERSION 
-/*const createOrderFromCart = async (cart_id, user_id) => {
-  const client = await pool.connect();
-
-  try {
-    await client.query('BEGIN');
-
-    // 1. Get cart + lock it
-    const cartResult = await client.query(
-      `SELECT * FROM carts WHERE id = $1 FOR UPDATE`,
-      [cart_id]
-    );
-
-    const cart = cartResult.rows[0];
-
-    if (!cart) {
-      throw new Error('Cart not found');
-    }
-
-    // Ownership check INSIDE service
-    if (cart.user_id !== user_id) {
-      throw new Error('Forbidden');
-    }
-
-    // 2. Get cart items + lock them
-    const cartItemsResult = await client.query(
-      `SELECT * FROM cart_items WHERE cart_id = $1 FOR UPDATE`,
-      [cart_id]
-    );
-
-    const cartItems = cartItemsResult.rows;
-
-    if (!cartItems.length) {
-      throw new Error('Cart is empty');
-    }
-
-    let total_price = 0;
-    const validatedItems = [];
-
-    // 3. Validate products + calculate price from DB
-    for (const item of cartItems) {
-      const productResult = await client.query(
-        `SELECT id, price FROM products WHERE id = $1`,
-        [item.product_id]
-      );
-
-      const product = productResult.rows[0];
-
-      if (!product) {
-        throw new Error(`Product ${item.product_id} not found`);
-      }
-
-      // Check whether the product price has changed
-      if (Number(item.unit_price) !== Number(product.price)) {
-        throw new Error(
-          `PRICE_CHANGED: Product ${product.id} price has changed.`
-        );
-      }
-      const price = product.price;
-      total_price += item.quantity * price;
-
-      validatedItems.push({
-        product_id: item.product_id,
-        quantity: item.quantity,
-        price_at_purchase: price,
-      });
-    }
-
-    // 4. Create order
-    const orderResult = await client.query(
-      `INSERT INTO orders (user_id, total_price, status)
-       VALUES ($1, $2, 'pending')
-       RETURNING *`,
-      [user_id, total_price]
-    );
-
-    const order = orderResult.rows[0];
-    const order_id = order.id;
-
-    // 5. Insert order_items
-    const orderItems = [];
-
-    for (const item of validatedItems) {
-      const result = await client.query(
-        `INSERT INTO order_items
-         (order_id, product_id, quantity, price_at_purchase)
-         VALUES ($1, $2, $3, $4)
-         RETURNING *`,
-        [
-          order_id,
-          item.product_id,
-          item.quantity,
-          item.price_at_purchase,
-        ]
-      );
-
-      orderItems.push(result.rows[0]);
-    }
-
-    // 6. Clear cart
-    await client.query(
-      `DELETE FROM cart_items WHERE cart_id = $1`,
-      [cart_id]
-    );
-
-    // (optional) mark cart as checked out
-    await client.query(
-      `UPDATE carts SET status = 'checked_out' WHERE id = $1`,
-      [cart_id]
-    );
-
-    await client.query('COMMIT');
-
-    // 7. Return full result
-    return {
-      order,
-      items: orderItems,
-    };
-
-  } catch (error) {
-      console.error(`Checkout failed: ${error}`);
-
-    if (error.message === 'Forbidden') {
-      return res.status(403).json({
-        message: "Forbidden: You don't have permission to perform this action."
-      });
-    }
-
-    if (error.message.startsWith('PRICE_CHANGED:')) {
-      return res.status(409).json({
-        message: 'A product price has changed. Please review your cart.',
-        details: error.message
-      });
-    }
-
-    res.status(500).json({
-      message: 'Server error!'
-    });
-  }
-}; */
+const { pool } = require('../index');
+const stripeInstance = require('../../config/stripe');
 
 const createOrderFromCart = async (cart_id, user_id) => {
-  const client = await pool.connect();
 
-  try {
-    await client.query('BEGIN');
+    const client = await pool.connect();
 
-    // 1. Get cart + lock it
-    const cartResult = await client.query(
-      `SELECT * FROM carts WHERE id = $1 FOR UPDATE`,
-      [cart_id]
-    );
+    let transactionOpen = false;
+    let stripeIntent;
 
-    const cart = cartResult.rows[0];
+    try {
+        // ==================================================
+        // 1. START DATABASE TRANSACTION
 
-    if (!cart) {
-      throw new Error('Cart not found');
-    }
+        await client.query('BEGIN');
+        transactionOpen = true;
 
-    // 2. Check cart ownership
-    if (cart.user_id !== user_id) {
-      throw new Error('Forbidden');
-    }
+        // ==================================================
+        // 2. RETRIEVE AND LOCK THE CART
+        const cartResult = await client.query(
+            `SELECT * FROM carts
+             WHERE id = $1
+             FOR UPDATE`,
+            [cart_id]
+        );
+        const cart = cartResult.rows[0];
 
-    // 3. Get cart items + lock them
-    const cartItemsResult = await client.query(
-      `SELECT * FROM cart_items
-      WHERE cart_id = $1
-      ORDER BY product_id ASC
-      FOR UPDATE`,
-      [cart_id]
-    );
+        if (!cart) {
+            throw new Error('Cart not found');
+        }
 
-    const cartItems = cartItemsResult.rows;
+        // ==================================================
+        // 3. VERIFY CART OWNERSHIP
+        if (cart.user_id !== user_id) {
+            throw new Error('Forbidden');
+        }
 
-    if (!cartItems.length) {
-      throw new Error('Cart is empty');
-    }
+        // ==================================================
+        // 4. RETRIEVE AND LOCK CART ITEMS
+        const cartItemsResult = await client.query(
+            // FOR UPDATE is a PostgreSQL instruction that locks the selected database row while your transaction is running.
+            // 2 operations might interfere with each other because they happen at nearly the same time. FOR UPDATE will prevent that.
+            // Imagine 2 customers buying the same product but you only have 1, that's what FOR UPDATE is for.
+            `SELECT * FROM cart_items
+             WHERE cart_id = $1
+             ORDER BY product_id ASC
+             FOR UPDATE`,
+            [cart_id]
+        );
+        const cartItems = cartItemsResult.rows;
 
-    let total_price = 0;
-    const validatedItems = [];
+        if (cartItems.length === 0) {
+            throw new Error('Cart is empty');
+        }
 
-    // 4. Validate products and check their prices
-    for (const item of cartItems) {
-      const productResult = await client.query(
-        `SELECT id, price, stock_quantity
-        FROM products
-        WHERE id = $1
-        FOR UPDATE`, //FOR UPDATE locks that product's database row until the transaction finishes.
-        [item.product_id]
-      );
+        // ==================================================
+        // 5. INITIALISE ORDER VALIDATION VARIABLES
+        let total_price = 0;
+        const validatedItems = [];
 
-      const product = productResult.rows[0];
+        // For our reservation item system
+        let hasPhysicalItems = false;
 
-      if (!product) {
-        throw new Error(`Product ${item.product_id} not found`);
-      }
+        // ==================================================
+        // 6. VALIDATE PRODUCTS IN THE CART
+        for (const item of cartItems) {
 
-      // Stop checkout if the product price has changed
-      if (Number(item.unit_price) !== Number(product.price)) {
+            // Retrieve and lock the current product
+            const productResult = await client.query(
+                // FOR UPDATE is a PostgreSQL instruction that locks the selected database row while your transaction is running.
+                // 2 operations interfere with each other because they happen at nearly the same time. FOR UPDATE will prevent that.
+                // Imagine 2 customers buying the same product but you only have 1, that's what FOR UPDATE is for.
+                `SELECT id, name, price, stock_quantity, product_type,
+                        available_from, available_until, reserved_quantity
+                 FROM products
+                 WHERE id = $1
+                 FOR UPDATE`,
+                [item.product_id]
+            );
+            const product = productResult.rows[0];
 
-        // Remove only the affected product
+            if (!product) {
+                throw new Error(`Product not found`);
+            }
+
+            // Identify physical products for the reservation system
+            if (product.product_type === 'physical') {
+                hasPhysicalItems = true;
+            }
+            // CHECKS FOR DIGITAL PRODUCTS: Some of them might be limited-time only.
+            // We check available_from and available_until against the current time.
+            const now = new Date();
+            const timestamp = now.getTime();
+
+            if (
+                product.available_from &&
+                new Date(product.available_from).getTime() > timestamp
+            ) {
+                throw new Error(`${product.name} is not available yet.`);
+            }
+
+            if (
+                product.available_until &&
+                new Date(product.available_until).getTime() <= timestamp
+            ) {
+                throw new Error(`${product.name} is expired`);
+            }
+
+            // Check whether the product price has changed
+            if (Number(item.unit_price) !== Number(product.price)) {
+
+                await client.query(
+                    `DELETE FROM cart_items
+                     WHERE cart_id = $1 AND product_id = $2`,
+                    [cart_id, item.product_id]
+                );
+
+                await client.query('COMMIT');
+                transactionOpen = false;
+
+                throw new Error(
+                    `PRICE: ${product.name} price has changed. Please add it again.`
+                );
+            }
+
+
+            // Check whether enough physical stock is available
+            if (
+                product.product_type === 'physical' &&
+                (
+                    Number(product.stock_quantity) -
+                    Number(product.reserved_quantity)
+                ) < Number(item.quantity)
+            ) {
+
+                await client.query(
+                    `DELETE FROM cart_items
+                     WHERE cart_id = $1 AND product_id = $2`,
+                    [cart_id, item.product_id]
+                );
+
+                await client.query('COMMIT');
+                transactionOpen = false;
+
+                throw new Error(
+                    `STOCK: ${product.name} is no longer available in the requested quantity. Please add it again.`
+                );
+            }
+
+
+            // Calculate the total using the current database price
+            total_price += Number(item.quantity) * Number(product.price);
+
+            // Save validated product information for later steps
+            validatedItems.push({
+                product_id: item.product_id,
+                product_name: product.name,
+                quantity: item.quantity,
+                price_at_purchase: product.price,
+                product_type: product.product_type
+            });
+        }
+
+        // ==================================================
+        // 7. RESERVE STOCK FOR PHYSICAL PRODUCTS
+
+        // This happens AFTER all products have passed validation and BEFORE the order is created.
+        for (const item of validatedItems) {
+
+            // Digital products don't need stock reservations
+            if (item.product_type === 'physical') {
+
+                const reservationResult = await client.query(
+                    `UPDATE products
+                     SET reserved_quantity = reserved_quantity + $1
+                     WHERE id = $2
+                     AND stock_quantity - reserved_quantity >= $1
+                     RETURNING id`,
+                    [item.quantity, item.product_id]
+                );
+
+
+                // Make sure the reservation was successful
+                if (reservationResult.rowCount === 0) {
+                    throw new Error(
+                        `STOCK: Product ${item.product_name} no longer has enough available stock.`
+                    );
+                }
+            }
+        }
+
+        // ==================================================
+        // 8. CREATE THE PENDING ORDER
+
+        const orderResult = await client.query(
+            `INSERT INTO orders (user_id, total_price, status, cart_id, reservation_expires_at)
+            VALUES ($1, $2, 'pending', $3,
+                CASE
+                    WHEN $4 = TRUE
+                    THEN NOW() + INTERVAL '30 minutes'
+                    ELSE NULL
+                END
+            )
+            RETURNING *`,
+            [user_id, total_price, cart_id, hasPhysicalItems]
+        );
+        const order = orderResult.rows[0];
+
+        // ==================================================
+        // 9. INSERT PURCHASED PRODUCTS INTO ORDER_ITEMS
+        const orderItems = [];
+
+        for (const item of validatedItems) {
+
+            const result = await client.query(
+                `INSERT INTO order_items
+                 (order_id, product_id, quantity, price_at_purchase)
+                 VALUES ($1, $2, $3, $4)
+                 RETURNING *`,
+                [
+                    order.id,
+                    item.product_id,
+                    item.quantity,
+                    item.price_at_purchase
+                ]
+            );
+            orderItems.push(result.rows[0]);
+        }
+
+        // ==================================================
+        // 10. CREATE STRIPE PAYMENTINTENT
+
+        stripeIntent = await stripeInstance.paymentIntents.create({
+            amount: Math.round(total_price * 100),
+            currency: 'eur',
+            metadata: {
+                order_id: String(order.id),
+                user_id: String(user_id)
+            }
+        });
+
+        // ==================================================
+        // 11. SAVE STRIPE PAYMENTINTENT REFERENCE
+
         await client.query(
-          `DELETE FROM cart_items
-          WHERE cart_id = $1 AND product_id = $2`,
-          [cart_id, item.product_id]
+            `UPDATE orders
+             SET payment_reference = $1
+             WHERE id = $2`,
+            [stripeIntent.id, order.id]
         );
 
-        // Commit the deletion
+        // ==================================================
+        // 12. COMMIT DATABASE TRANSACTION
+
         await client.query('COMMIT');
+        transactionOpen = false;
 
-        throw new Error(
-          `PRICE: Product ${product.id} price has changed. Please add it again.`
-        );
-      }
 
-      // Stop checkout if there isn't enough stock
-      if (Number(product.stock_quantity) < Number(item.quantity)) {
+        // Return order information and Stripe client secret
+        return {
+            order,
+            items: orderItems,
+            client_secret: stripeIntent.client_secret
+        };
 
-        // Remove only the affected product
-        await client.query(
-          `DELETE FROM cart_items
-          WHERE cart_id = $1 AND product_id = $2`,
-          [cart_id, item.product_id]
-        );
 
-        // Commit the deletion
-        await client.query('COMMIT');
+    } catch (error) {
 
-        throw new Error(
-          `STOCK: Product ${product.id} is no longer available in the requested quantity. Please add it again.`
-        );
-      }
+        // Roll back database changes if the transaction is still open
+        if (transactionOpen) {
+            await client.query('ROLLBACK');
+            transactionOpen = false;
+        }
 
-      const price = product.price;
-      total_price += item.quantity * price;
 
-      validatedItems.push({
-        product_id: item.product_id,
-        quantity: item.quantity,
-        price_at_purchase: price,
-      });
+        // Cancel the Stripe PaymentIntent if the database operation failed
+        if (stripeIntent) {
+
+            try {
+                await stripeInstance.paymentIntents.cancel(stripeIntent.id);
+
+            } catch (cancelError) {
+
+                console.error(
+                    'Failed to cancel Stripe PaymentIntent:',
+                    cancelError.message
+                );
+            }
+        }
+
+        console.error('Checkout error:', error.message);
+        throw error;
+
+
+    } finally {
+
+        // Always release the database connection
+        client.release();
     }
-
-    // Deduct purchased quantities from stock
-    for (const item of validatedItems) {
-      await client.query(
-        `UPDATE products
-        SET stock_quantity = stock_quantity - $1
-        WHERE id = $2`,
-        [item.quantity, item.product_id]
-      );
-    }
-
-    // 5. Create order
-    const orderResult = await client.query(
-      `INSERT INTO orders (user_id, total_price, status)
-       VALUES ($1, $2, 'pending')
-       RETURNING *`,
-      [user_id, total_price]
-    );
-
-    const order = orderResult.rows[0];
-    const order_id = order.id;
-
-    // 6. Insert order items
-    const orderItems = [];
-
-    for (const item of validatedItems) {
-      const result = await client.query(
-        `INSERT INTO order_items
-         (order_id, product_id, quantity, price_at_purchase)
-         VALUES ($1, $2, $3, $4)
-         RETURNING *`,
-        [
-          order_id,
-          item.product_id,
-          item.quantity,
-          item.price_at_purchase,
-        ]
-      );
-
-      orderItems.push(result.rows[0]);
-    }
-
-    // 7. Clear cart after successful order creation
-    await client.query(
-      `DELETE FROM cart_items WHERE cart_id = $1`,
-      [cart_id]
-    );
-
-    await client.query(
-      `UPDATE carts SET status = 'checked_out' WHERE id = $1`,
-      [cart_id]
-    );
-
-    // 8. Commit transaction
-    await client.query('COMMIT');
-
-    return {
-      order,
-      items: orderItems,
-    };
-
-  } catch (error) {
-
-    if (
-      error.message.startsWith('PRICE:') ||
-      error.message.startsWith('STOCK:')
-    ) {
-      throw error;
-    }
-
-    await client.query('ROLLBACK');
-    console.error('Checkout error:', error.message);
-    throw error;
-
-  } finally {
-    client.release();
-  }
 };
+
 
 module.exports = {
-  createOrderFromCart,
+    createOrderFromCart
 };
+

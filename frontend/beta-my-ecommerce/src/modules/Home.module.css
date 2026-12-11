@@ -1,0 +1,118 @@
+
+.home {
+    min-height: 65vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    background: #080d1c;
+}
+
+.hero {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    padding: 75px 30px;
+    text-align: center;
+    overflow: hidden;
+    border: 1px solid rgba(40, 123, 255, 0.25);
+    border-radius: 18px;
+
+    background:
+        radial-gradient(
+            circle at 20% 20%,
+            rgba(40, 123, 255, 0.16),
+            transparent 45%
+        ),
+        radial-gradient(
+            circle at 80% 80%,
+            rgba(155, 92, 255, 0.16),
+            transparent 45%
+        ),
+        #101a33;
+
+    box-shadow:
+        0 0 25px rgba(40, 123, 255, 0.08),
+        inset 0 0 30px rgba(155, 92, 255, 0.04);
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 25px;
+    color: #9b5cff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+
+.title {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    color: #e8f0ff;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(40, 123, 255, 0.4);
+}
+
+.title span {
+    color: #9b5cff;
+    text-shadow: 0 0 18px rgba(155, 92, 255, 0.55);
+}
+
+.description {
+    max-width: 600px;
+    margin: 25px auto 35px;
+    color: #b9c9e8;
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+.exploreButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 28px;
+    border: 1px solid #287bff;
+    border-radius: 7px;
+    background: linear-gradient(110deg, #172c58, #302052);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.exploreButton:hover {
+    background: linear-gradient(110deg, #287bff, #7d45d6);
+    border-color: #9b5cff;
+    box-shadow: 0 0 20px rgba(40, 123, 255, 0.5);
+    transform: translateY(-4px);
+}
+
+.arrow {
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+}
+
+.exploreButton:hover .arrow {
+    transform: translateX(5px);
+}
+
+@media (max-width: 600px) {
+    .hero {
+        padding: 55px 20px;
+    }
+
+    .eyebrow {
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+    }
+
+    .description {
+        font-size: 0.95rem;
+    }
+}
