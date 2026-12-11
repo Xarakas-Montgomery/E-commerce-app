@@ -1,4 +1,4 @@
-# Gaming Marketplace
+# E-Commerce Marketplace
 
 A full-stack e-commerce application focused on gaming products. Users can browse products, create their own listings, manage shopping carts and complete purchases through Stripe.
 
